@@ -1316,8 +1316,13 @@ main {
   background: var(--surface);
 }
 
-/* 全螢幕播放中隱藏工具列，暫停（或播完）才出現；離開全螢幕可按 Esc 或先暫停 */
-.player-shell.is-fs[data-playing] .player-toolbar {
+/*
+ * 全螢幕播放中隱藏工具列，暫停（或播完）才出現；離開全螢幕可按 Esc 或先暫停。
+ * iPhone 的 CSS 模擬全螢幕（is-pseudo-fs）工具列一律不顯示，靠右滑上一頁（見 useFullscreen）或暫停時的 .fs-exit 按鈕離開：
+ * 工具列一藏一現會改變 iframe 高度，iOS 上 YouTube 只更新影片寬高、沒重新置中，影片會往旁邊偏。
+ */
+.player-shell.is-fs[data-playing] .player-toolbar,
+.player-shell.is-pseudo-fs .player-toolbar {
   display: none;
 }
 
@@ -1327,6 +1332,37 @@ main {
  */
 .player-shell:not([data-playing]) .sub-overlay {
   bottom: var(--sub-bottom-paused);
+}
+
+/* iPhone 全螢幕的離開按鈕：貼在影片右側中間的半圓，暫停時才出現（見 SubtitlePlayer） */
+.fs-exit {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 64px;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-radius: 32px 0 0 32px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 沒有聊天室時影片貼齊螢幕右緣，橫拿時避開瀏海／動態島 */
+.player-body:not(.has-chat) .fs-exit {
+  width: calc(32px + env(safe-area-inset-right, 0px));
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.fs-exit:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
 }
 
 .player-shell.is-fs .seg__legend {

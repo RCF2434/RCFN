@@ -161,6 +161,18 @@ export default function SubtitlePlayer({
           scale={SUB_SIZES[subSize].scale}
           markers={markers}
         />
+        {/* iPhone 全螢幕沒有工具列：暫停時在右側中間顯示離開按鈕（也可右滑上一頁離開） */}
+        {fullscreen.pseudo && !playing && (
+          <button
+            type="button"
+            className="fs-exit"
+            onClick={fullscreen.toggle}
+            aria-label="離開全螢幕"
+            title="離開全螢幕"
+          >
+            <Minimize size={20} />
+          </button>
+        )}
       </div>
       {showChat && (
         <div className="player-chat">
