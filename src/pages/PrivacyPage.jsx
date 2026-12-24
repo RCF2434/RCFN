@@ -1,6 +1,6 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
-const UPDATED = '2026-11-26';
+const UPDATED = '2026-12-24';
 
 /** 外部連結：開新分頁 */
 function Ext({ href, children }) {
@@ -47,9 +47,8 @@ export default function PrivacyPage() {
           <p>網站使用以下第三方服務。使用時，瀏覽器會直接連線到這些服務，並適用各服務自己的隱私權政策：</p>
           <ul>
             <li>
-              <strong>YouTube 影片播放器</strong>：影片透過 YouTube 嵌入播放器播放，並使用 YouTube 的「隱私強化模式」（youtube-nocookie.com）。依
-              YouTube 的說明，影片開始播放前，YouTube 不會儲存造訪者的資訊；開始播放後則適用{' '}
-              <Ext href="https://policies.google.com/privacy">Google 隱私權政策</Ext>。播放器的程式從 youtube.com 載入。
+              <strong>YouTube 影片播放器</strong>：影片透過 YouTube 嵌入播放器（youtube.com）播放。載入播放器時，YouTube 可能會設定 cookie
+              並記錄觀看資訊，適用 <Ext href="https://policies.google.com/privacy">Google 隱私權政策</Ext>。
             </li>
             <li>
               <strong>YouTube 縮圖與頻道頭貼</strong>：影片縮圖與頻道頭貼由 YouTube／Google 的伺服器（i.ytimg.com、yt3.ggpht.com）提供，載入時 IP
