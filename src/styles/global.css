@@ -750,8 +750,11 @@ main {
   outline-offset: 3px;
 }
 
-/* 標籤疊在撐滿的連結上方，才點得到 */
-.video-card__tags {
+/*
+ * 標籤疊在撐滿的連結上方，才點得到；margin-top: auto 讓標籤貼齊卡片下緣，同一排卡片的標籤對齊。
+ * 選擇器多加 .video-card，否則會被後面通用的 .tags { margin: 0 } 蓋掉。
+ */
+.video-card .video-card__tags {
   position: relative;
   z-index: 2;
   margin-top: auto;
