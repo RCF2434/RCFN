@@ -163,6 +163,13 @@ main {
   white-space: nowrap;
 }
 
+/* 品牌圖示：public/favicon.png（72×72），高解析度螢幕也夠清楚 */
+.brand__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 .site-nav__links {
   display: flex;
   align-items: center;
@@ -187,9 +194,9 @@ main {
     font-size: 1.05rem;
   }
 
-  .brand svg {
-    width: 18px;
-    height: 18px;
+  .brand__icon {
+    width: 24px;
+    height: 24px;
   }
 
   .site-nav__links {

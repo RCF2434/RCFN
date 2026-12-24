@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { Ticket } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 import { LISTS, videoListKey } from '../lib/lists.js';
-import { findVideo } from '../lib/videos.js';
+import { assetUrl, findVideo } from '../lib/videos.js';
 
 /** 目前在哪個列表：列表頁看網址，影片頁看影片所屬的列表 */
 function currentListKey(pathname) {
@@ -31,7 +30,8 @@ export default function Layout() {
       <header className="site-nav">
         <div className="container site-nav__inner">
           <Link to="/" className="brand">
-            <Ticket size={22} aria-hidden="true" />
+            {/* 和網站圖示（favicon）同一張圖 */}
+            <img className="brand__icon" src={assetUrl('favicon.png')} alt="" width="28" height="28" />
             <span>
               RCFN<span className="brand__sub"> · 非官方字幕</span>
             </span>
