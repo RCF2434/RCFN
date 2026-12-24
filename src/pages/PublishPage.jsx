@@ -658,7 +658,7 @@ export default function PublishPage({ editId = null }) {
                 aria-describedby={`${uid}-desc-hint`}
               />
               <p id={`${uid}-desc-hint`} className="field__hint">
-                換行會保留。超連結寫成 <code className="mono">[文字](https://…)</code>，影片頁會顯示為連結並開新分頁。
+                換行會保留。超連結寫成 <code className="mono">[文字](https://…)</code>，影片頁會顯示為連結並開新分頁；文字裡不成對的括號寫成 <code className="mono">\[</code>、<code className="mono">\]</code>。
               </p>
             </div>
 
