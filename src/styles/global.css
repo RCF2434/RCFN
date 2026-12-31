@@ -3550,11 +3550,51 @@ code.mono {
 }
 
 /* ===== Motion ===== */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/*
+ * 減少動態：拿掉位移與縮放，保留顏色、陰影、透明度的回饋。
+ * 之後新增會移動的動畫，要在這裡補上對應的覆寫。
+ */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  /* 卡片進場：只淡入，不錯開也不上浮 */
+  .video-card-item {
+    animation: fade-in 0.2s var(--ease) backwards;
+  }
+
+  /* 手機設定面板：只淡入 */
+  .player-settings.is-open {
+    animation-name: fade-in;
+  }
+
+  /* 懸停上浮、按下位移 */
+  .video-card:hover,
+  .btn:active {
+    transform: none;
+  }
+
+  /* 開關圓鈕：直接跳到定位，底色仍然淡入淡出 */
+  .toggle__knob {
+    transition: background-color 0.2s var(--ease);
+  }
+
+  /* 暫停時字幕讓位：直接跳 */
+  .sub-overlay {
+    transition: none;
+  }
+
+  /* 載入中：不旋轉，改成透明度脈動 */
+  .spin {
+    animation: pulse 1s linear infinite alternate;
   }
 }
