@@ -34,8 +34,9 @@
   --space-xl: 1.5rem; /* 卡片格線、頁面區塊之間 */
 
   /* 字幕離影片底部的距離：播放中 / 暫停時（暫停要讓開 YouTube 的進度條） */
-  --sub-bottom: max(7%, 36px);
-  --sub-bottom-paused: max(10%, 80px);
+  /* 單位用 cqh（影片框 .stage 高度的 1%）：bottom 和 transform 都能用同一組值 */
+  --sub-bottom: max(7cqh, 36px);
+  --sub-bottom-paused: max(10cqh, 80px);
 
   /* 聊天室重播：面板寬度（影片右邊） */
   --chat-width: clamp(260px, 26vw, 380px);

@@ -1352,7 +1352,7 @@ main {
  * 字幕往上移開，不壓到進度條；播放中控制列會自動隱藏，字幕回到原位。
  */
 .player-shell:not([data-playing]) .sub-overlay {
-  bottom: var(--sub-bottom-paused);
+  transform: translateY(calc(var(--sub-bottom) - var(--sub-bottom-paused)));
 }
 
 /* iPhone 全螢幕的離開按鈕：貼在影片右側中間的半圓，暫停時才出現（見 SubtitlePlayer） */
@@ -1592,7 +1592,7 @@ main {
   right: 0;
   bottom: var(--sub-bottom);
   z-index: 2;
-  transition: bottom 0.2s var(--ease);
+  transition: transform 0.2s var(--ease);
   display: flex;
   flex-direction: column;
   align-items: center;
