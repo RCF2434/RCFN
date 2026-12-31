@@ -51,6 +51,7 @@
   --font-body: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
   --font-mono: 'Noto Sans TC', 'Noto Sans JP', sans-serif; /* 不另用等寬字體，數字改用等寬數字對齊 */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* 畫面上的移動、尺寸變化 */
 
   color-scheme: light;
 }

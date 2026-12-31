@@ -963,6 +963,14 @@ main {
   max-width: 100%;
 }
 
+/* 有「顯示更多」的區塊：展開和收回時高度平順過渡（不支援 interpolate-size 的瀏覽器維持瞬間展開） */
+.collapsible.has-toggle .collapsible__content {
+  overflow: clip;
+  overflow-clip-margin: 4px; /* 展開後連結的聚焦外框不被裁掉 */
+  interpolate-size: allow-keywords;
+  transition: height 0.25s var(--ease-in-out);
+}
+
 .collapsible.is-collapsed .collapsible__content {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade-start, 55%), transparent);
@@ -1954,6 +1962,8 @@ code.mono {
 .wizard-page {
   display: grid;
   gap: var(--space-xl);
+  /* 換頁時新的一頁輕輕浮現（從 hidden 變成顯示時會播一次） */
+  animation: settings-in 0.15s var(--ease);
 }
 
 /* ===== 二次確認對話框（ConfirmDialog） ===== */
@@ -1966,10 +1976,50 @@ code.mono {
   color: var(--text);
   /* 只用下方的暗影：浮雕陰影的亮色那半在暗色遮罩上會變成一圈光 */
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  /* 關閉 150ms；display 與 overlay 用 allow-discrete，淡出播完才真的移除 */
+  transition:
+    opacity 0.15s var(--ease),
+    transform 0.15s var(--ease),
+    overlay 0.15s var(--ease) allow-discrete,
+    display 0.15s var(--ease) allow-discrete;
+}
+
+/* 關閉後的狀態（也是淡出的終點） */
+.confirm-dialog:not([open]) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* 開啟 200ms，比關閉慢一點 */
+.confirm-dialog[open] {
+  transition-duration: 0.2s;
+}
+
+/* 開啟的起點：從中央略小、透明開始 */
+@starting-style {
+  .confirm-dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .confirm-dialog::backdrop {
+  background: rgba(20, 18, 15, 0);
+  transition:
+    background-color 0.15s var(--ease),
+    overlay 0.15s var(--ease) allow-discrete,
+    display 0.15s var(--ease) allow-discrete;
+}
+
+.confirm-dialog[open]::backdrop {
   background: rgba(20, 18, 15, 0.45);
+  transition-duration: 0.2s;
+}
+
+@starting-style {
+  .confirm-dialog[open]::backdrop {
+    background: rgba(20, 18, 15, 0);
+  }
 }
 
 .confirm-dialog__body {
@@ -2356,6 +2406,15 @@ code.mono {
 
 .step--done svg {
   color: var(--success);
+  /* 完成那一刻打勾輕輕放大出現（圖示從 LoaderCircle 換成 CircleCheck 時會重新掛載，動畫會播一次） */
+  animation: check-in 0.2s var(--ease) backwards;
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 
 .step--active svg {
@@ -2395,6 +2454,11 @@ code.mono {
 .copy-row .input {
   flex: 1;
   min-width: 0;
+}
+
+/* 複製成功：打勾輕輕放大出現（換回複製圖示時不播） */
+.copy-row .btn[data-copied] svg {
+  animation: check-in 0.2s var(--ease) backwards;
 }
 
 .notice a {
@@ -3610,5 +3674,36 @@ code.mono {
   /* 載入中：不旋轉，改成透明度脈動 */
   .spin {
     animation: pulse 1s linear infinite alternate;
+  }
+
+  /* 確認對話框：不縮放，只淡入淡出 */
+  .confirm-dialog:not([open]) {
+    transform: none;
+  }
+
+  @starting-style {
+    .confirm-dialog[open] {
+      transform: none;
+    }
+  }
+
+  /* 收合區塊：直接展開和收回 */
+  .collapsible.has-toggle .collapsible__content {
+    transition: none;
+  }
+
+  /* 發布步驟完成：只淡入 */
+  .step--done svg {
+    animation-name: fade-in;
+  }
+
+  /* 複製成功：只淡入 */
+  .copy-row .btn[data-copied] svg {
+    animation-name: fade-in;
+  }
+
+  /* 發布流程換頁：只淡入 */
+  .wizard-page {
+    animation-name: fade-in;
   }
 }

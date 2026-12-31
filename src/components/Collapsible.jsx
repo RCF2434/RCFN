@@ -59,12 +59,15 @@ export default function Collapsible({ lines = 3, children, className = '' }) {
   };
 
   return (
-    <div ref={rootRef} className={`collapsible${collapsed ? ' is-collapsed' : ''} ${className}`.trim()}>
+    <div
+      ref={rootRef}
+      className={`collapsible${overflowing ? ' has-toggle' : ''}${collapsed ? ' is-collapsed' : ''} ${className}`.trim()}
+    >
       <div
         id={id}
         className="collapsible__content"
-        // 淡出從最後一行開始
-        style={collapsed ? { maxHeight: height, '--fade-start': `${((lines - 1) / lines) * 100}%` } : undefined}
+        // 淡出從最後一行開始；用 height（不是 max-height）才能和 auto 之間做過渡
+        style={collapsed ? { height, '--fade-start': `${((lines - 1) / lines) * 100}%` } : undefined}
         // 用 Tab 移到收起來的連結時，展開讓它看得到
         onFocus={() => collapsed && setOpen(true)}
       >

@@ -27,6 +27,7 @@ function CopyLink({ url }) {
       <button
         type="button"
         className="btn btn--icon"
+        data-copied={copied || undefined}
         aria-label={copied ? '已複製' : '複製網址'}
         title={copied ? '已複製' : '複製網址'}
         onClick={() => {
