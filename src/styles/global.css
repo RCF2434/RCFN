@@ -13,7 +13,6 @@ body {
   font-family: var(--font-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 
 img {
@@ -704,8 +703,9 @@ main {
 }
 
 .video-card-item {
-  animation: rise 0.42s var(--ease) backwards;
-  animation-delay: calc(var(--i, 0) * 80ms);
+  animation: rise 0.3s var(--ease) backwards;
+  /* 只有前 7 張（索引 0–6）錯開，之後的卡片和第 7 張同時出現：影片再多，最晚也只延遲 300ms */
+  animation-delay: calc(min(var(--i, 0), 6) * 50ms);
 }
 
 .video-card {
@@ -724,9 +724,12 @@ main {
   transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-.video-card:hover {
-  box-shadow: var(--convex-strong);
-  transform: translateY(-2px);
+/* 觸控點一下也會觸發 :hover 而且會停住，懸停上浮只給滑鼠 */
+@media (hover: hover) and (pointer: fine) {
+  .video-card:hover {
+    box-shadow: var(--convex-strong);
+    transform: translateY(-2px);
+  }
 }
 
 .video-card:has(.video-card__link:active) {
@@ -2434,6 +2437,12 @@ code.mono {
   box-shadow: var(--convex);
 }
 
+/* 按下時凹陷，和 .btn、.channel-badge--link 的按壓回饋一致；只改陰影，不位移 */
+.tag-chip--link:active,
+.tag-chip--suggest:active {
+  box-shadow: var(--concave);
+}
+
 .tag-chip--suggest {
   color: var(--text-muted);
 }
@@ -2944,6 +2953,7 @@ code.mono {
   color: var(--text-muted);
   font: 600 0.85rem/1 var(--font-body);
   cursor: pointer;
+  transition: box-shadow 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 
 .view-toggle__btn[aria-pressed='true'] {
