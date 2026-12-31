@@ -12,5 +12,9 @@ export default defineConfig(({ command }) => {
   return {
     plugins: [react(), sitePages({ base, siteUrl })],
     base,
+    server: {
+      port: 5173,
+      host: true,
+    },
   };
 });
