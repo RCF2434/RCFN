@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ExternalLink, GripVertical, KeyRound, Plus, RefreshCw, X } from 'lucide-react';
 import { fetchChannel, loadApiKey, parseChannelInput, saveApiKey } from '../../lib/youtubeApi.js';
 import ChannelBadge from '../ChannelBadge.jsx';
+import { useSortableMotion } from '../../hooks/useSortableMotion.js';
 
 const DEBOUNCE_MS = 600;
 export const MAX_CHANNELS = 5;
@@ -283,27 +284,35 @@ export default function ChannelField({ value, onChange, disabled }) {
    * ---------- 拖曳排序 ----------
    * 指標越過其他列的中線，就把被拖的那列移到那裡。
    * 監聽 window 而不是把手：列在 DOM 裡被移動時，把手會失去 pointer capture。
+   * 被拖的那列跟著指標走、其他列平移讓位，見 useSortableMotion。
    */
   const listRef = useRef(null);
   const [dragKey, setDragKey] = useState(null);
+  const motion = useSortableMotion(listRef, '[data-key]', rows.map((r) => r.key).join('|'), { axis: 'y' });
   const startDrag = (key) => (event) => {
     if (event.button !== 0 || disabled) return;
     event.preventDefault();
     event.currentTarget.focus();
     setDragKey(key);
+    motion.start(event.currentTarget.closest('[data-key]'), event);
     const onPointerMove = (e) => {
+      motion.follow(e);
       const items = [...(listRef.current?.children ?? [])];
       const index = items.findIndex((el) => el.dataset.key === String(key));
       if (index < 0) return;
-      // 其他列中，中線在指標上方的有幾列 → 被拖的那列該在的位置
+      // 其他列中，中線在指標上方的有幾列 → 被拖的那列該在的位置（用沒有位移時的位置，讓位中的列不會來回跳）
       const target = items.filter((el, i) => {
         if (i === index) return false;
-        const rect = el.getBoundingClientRect();
+        const rect = motion.layoutRect(el);
         return rect.top + rect.height / 2 < e.clientY;
       }).length;
-      if (target !== index) move(key, target - index);
+      if (target !== index) {
+        motion.capture();
+        move(key, target - index);
+      }
     };
     const end = () => {
+      motion.end();
       setDragKey(null);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', end);

@@ -2580,6 +2580,8 @@ code.mono {
 }
 
 .tag-chip.is-dragging {
+  position: relative;
+  z-index: 1; /* 跟著指標移動時疊在其他標籤上面 */
   box-shadow: var(--convex-strong);
 }
 
@@ -2888,6 +2890,8 @@ code.mono {
 }
 
 .channel-row.is-dragging {
+  position: relative;
+  z-index: 1; /* 跟著指標移動時疊在其他列上面 */
   box-shadow: var(--convex-strong);
 }
 

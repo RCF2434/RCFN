@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { MAX_TAGS, TAG_SEPARATORS, addTags, hasTag, normalizeTag } from '../../lib/tags.js';
 import { tagColorProps } from '../../lib/tagColors.js';
+import { useSortableMotion } from '../../hooks/useSortableMotion.js';
 
 const MAX_SUGGESTIONS = 12;
 
@@ -19,6 +20,7 @@ export default function TagInput({ id, value, onChange, suggestions, describedBy
    * ---------- 拖曳排序 ----------
    * 標籤會換行，所以看指標落在哪個標籤上就移過去；同一行要越過對方的中線才交換，
    * 避免寬度不同的兩個標籤來回跳。移動幾個像素才算拖曳，單純點一下不受影響。
+   * 被拖的標籤跟著指標走、其他標籤平移讓位，見 useSortableMotion。
    */
   const listRef = useRef(null);
   const latest = useRef(value);
@@ -26,6 +28,7 @@ export default function TagInput({ id, value, onChange, suggestions, describedBy
   const [dragTag, setDragTag] = useState(null);
   const [focusTag, setFocusTag] = useState(null); // 用鍵盤移動後，焦點跟著那個標籤
   const sortable = value.length > 1 && !disabled;
+  const motion = useSortableMotion(listRef, '[data-tag]', value.join('\n'));
 
   const moveTag = (tag, to) => {
     const list = latest.current;
@@ -45,6 +48,7 @@ export default function TagInput({ id, value, onChange, suggestions, describedBy
 
   const startDrag = (tag) => (event) => {
     if (!sortable || event.button !== 0 || event.target.closest('.tag-chip__remove')) return;
+    const chip = event.currentTarget;
     const startX = event.clientX;
     const startY = event.clientY;
     let active = false;
@@ -53,24 +57,32 @@ export default function TagInput({ id, value, onChange, suggestions, describedBy
         if (Math.hypot(e.clientX - startX, e.clientY - startY) < 4) return;
         active = true;
         setDragTag(tag);
+        motion.start(chip, { clientX: startX, clientY: startY });
       }
       e.preventDefault();
+      motion.follow(e);
       const chips = [...(listRef.current?.querySelectorAll('[data-tag]') ?? [])];
       const from = chips.findIndex((el) => el.dataset.tag === tag);
-      const to = chips.findIndex((el) => {
-        const r = el.getBoundingClientRect();
+      // 位置都用沒有位移時的：被拖的標籤跟著指標（一定在指標下面，要跳過），讓位中的標籤也還沒到定位
+      const to = chips.findIndex((el, i) => {
+        if (i === from) return false;
+        const r = motion.layoutRect(el);
         return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       });
       if (from < 0 || to < 0 || to === from) return;
-      const fromRect = chips[from].getBoundingClientRect();
-      const r = chips[to].getBoundingClientRect();
+      const fromRect = motion.layoutRect(chips[from]);
+      const r = motion.layoutRect(chips[to]);
       const sameRow = Math.abs(r.top + r.height / 2 - (fromRect.top + fromRect.height / 2)) < r.height / 2;
       const mid = r.left + r.width / 2;
       if (sameRow && (to > from ? e.clientX < mid : e.clientX > mid)) return;
+      motion.capture();
       moveTag(tag, to);
     };
     const end = () => {
-      if (active) setDragTag(null);
+      if (active) {
+        motion.end();
+        setDragTag(null);
+      }
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
